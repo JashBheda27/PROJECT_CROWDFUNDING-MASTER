@@ -155,83 +155,95 @@ All transactions are executed directly on the blockchain ensuring **security and
 
 # ⚙️ Installation
 
-## 1️⃣ Clone the Repository
+## Installation & Setup
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/)
+- npm
+- MetaMask wallet
+
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/JashBheda27/PROJECT_CROWDFUNDING-MASTER.git
-cd PROJECT_CROWDFUNDING-MASTER
+git clone YOUR_REPOSITORY_URL
+cd project_crowdfunding-master
 ```
 
----
-
-## 2️⃣ Install Dependencies
-
-Frontend
+### 2. Install Frontend Dependencies
 
 ```bash
 cd client
 npm install
 ```
 
-Blockchain
+### 3. Configure Frontend Environment Variables
+
+Create a `.env` file inside the `client` directory:
+
+```env
+VITE_THIRDWEB_CLIENT_ID=your_thirdweb_client_id
+VITE_LOCAL_CONTRACT=your_local_contract_address
+VITE_SEPOLIA_CONTRACT=your_sepolia_contract_address
+```
+
+### 4. Install Smart Contract Dependencies
 
 ```bash
-cd web3
+cd ../web3
 npm install
 ```
 
----
+### 5. Configure Smart Contract Environment Variables
 
-# 🔑 Environment Variables
+Create a `.env` file inside the `web3` directory:
 
-Create a `.env` file inside the **web3** folder.
-
-```
+```env
 PRIVATE_KEY=your_wallet_private_key
-ALCHEMY_API_KEY=your_alchemy_key
-THIRDWEB_SECRET_KEY=your_thirdweb_secret
+THIRDWEB_SECRET_KEY=your_thirdweb_secret_key
 ```
 
----
+**Important:** Never share or commit your private keys or secret API keys. Ensure `.env` files are excluded from Git.
 
-# ▶️ Running the Project
+### 6. Run the Local Blockchain (Optional)
 
-## Start Local Blockchain
+To use the local Hardhat network, open a terminal inside the `web3` directory:
 
-```
+```bash
 npx hardhat node
 ```
 
----
+This starts a local blockchain at:
 
-## Deploy Smart Contract
-
-Local deployment
-
-```
-npx hardhat run scripts/deploy.js --network localhost
+```text
+http://127.0.0.1:8545
 ```
 
-Sepolia deployment
+### 7. Deploy Smart Contracts
 
-```
-npx hardhat run scripts/deploy.js --network sepolia
-```
+To deploy contracts to the local Hardhat network or Sepolia, use the deployment scripts configured in the project.
 
----
+### 8. Start the Frontend
 
-## Run Frontend
+Open a new terminal:
 
-```
+```bash
 cd client
 npm run dev
 ```
 
-App will run at
+The frontend will be available at the URL displayed by Vite, usually:
 
-```
+```text
 http://localhost:5173
 ```
+
+### Blockchain Networks
+
+The project supports:
+
+- **Local Hardhat Network** – for local development and testing.
+- **Sepolia Testnet** – for testing blockchain transactions.
 
 ---
 
