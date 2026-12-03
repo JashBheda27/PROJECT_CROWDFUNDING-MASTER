@@ -39,8 +39,6 @@ const CampaignFinance = () => {
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [totalRaised, setTotalRaised] = useState(0);
   const [totalBackers, setTotalBackers] = useState(0);
-
-  // New dashboard controls
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
@@ -67,13 +65,53 @@ const CampaignFinance = () => {
   };
 
   const getCampaignStatus = (campaign) => {
-    if (Number(campaign.amountCollected) >= Number(campaign.target)) {
-      return { label: "Goal Reached", filter: "reached", style: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" };
+    const collected = BigInt(campaign.amountCollected || 0);
+    const target = BigInt(campaign.target || 0);
+    const status = Number(campaign.status ?? 0);
+
+    // Goal successfully reached
+    if (target > 0n && collected >= target) {
+      return {
+        label: "Goal Reached",
+        filter: "reached",
+        style: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+      };
     }
-    if (Number(campaign.status) === 2) {
-      return { label: "Goal Not Reached", filter: "closed", style: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400" };
+
+    // Campaign manually closed
+    if (status === 2) {
+      return {
+        label: "Goal Not Reached",
+        filter: "closed",
+        style: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+      };
     }
-    return { label: "Funding", filter: "funding", style: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400" };
+
+    // Campaign deadline passed without reaching target
+    if (status === 3) {
+      return {
+        label: "Goal Not Reached",
+        filter: "Ended",
+        style: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+      };
+    }
+
+    const deadline = Number(campaign.deadline || 0);
+    const now = Math.floor(Date.now() / 1000);
+
+    if (deadline > 0 && now >= deadline) {
+      return {
+        label: "Goal Not Reached",
+        filter: "closed",
+        style: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+      };
+    }
+
+    return {
+      label: "Funding",
+      filter: "funding",
+      style: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
+    };
   };
 
   const fetchCampaignData = async () => {

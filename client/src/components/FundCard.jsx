@@ -1,8 +1,8 @@
 import React from 'react';
 import { formatEther } from "viem";
 import { tagType, thirdweb } from '../assets';
-import { daysLeft } from '../utils';
 import { analyzeCampaign } from "../utils/campaignAnalysis";
+import { getEffectiveCampaignStatus } from "../utils/campaignStatus";
 
 const FundCard = ({
   owner,
@@ -24,10 +24,12 @@ const FundCard = ({
     BigInt(amountCollected || 0) >= BigInt(target || 0) &&
     BigInt(target || 0) > 0;
 
-  const effectiveStatus =
-    Number(statusProp) === 0 && isExpired
-      ? targetReached ? 1 : 3
-      : Number(statusProp);
+  const effectiveStatus = getEffectiveCampaignStatus({
+    status: statusProp,
+    target,
+    amountCollected,
+    deadline,
+  });
 
   const remainingDays = Math.max(
     0,

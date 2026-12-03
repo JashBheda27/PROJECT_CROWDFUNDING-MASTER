@@ -10,6 +10,8 @@ import {
 import { useStateContext } from "../context";
 import FundCard from "../components/FundCard";
 import heroImage from "../assets/HeroImg.jpg";
+import {
+  getEffectiveCampaignStatus,getCampaignStatusLabel} from "../utils/campaignStatus";
 
 const filters = ["all", "active", "successful", "closed", "ended", "mine"];
 
@@ -22,24 +24,12 @@ const eth = (value) => {
     return "0";
   }
 };
+const status = (campaign) => {
+  const effectiveStatus = getEffectiveCampaignStatus(campaign);
 
-const status = (c) => {
-  const campaignStatus = Number(c.status);
-  const deadline = Number(c.deadline || 0);
-  const now = Math.floor(Date.now() / 1000);
-
-  if (campaignStatus === 1) return "successful";
-  if (campaignStatus === 2) return "closed";
-  if (campaignStatus === 3) return "ended";
-
-  if (deadline > 0 && now >= deadline) {
-    return Number(c.amountCollected) >= Number(c.target)
-      ? "successful"
-      : "ended";
-  }
-
-  return "active";
+  return getCampaignStatusLabel(effectiveStatus).toLowerCase();
 };
+
 
 const address = (value) =>
   value ? `${value.slice(0, 6)}...${value.slice(-4)}` : "Unknown";
