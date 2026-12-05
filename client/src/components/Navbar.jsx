@@ -15,16 +15,20 @@ const Navbar = () => {
   const [toggleDrawer, setToggleDrawer] = useState(false);
   const account = useActiveAccount();
   const address = account?.address;
+  // Remember wallet connection only for the current browser tab session
+  const [shouldAutoConnect] = useState(
+    () => sessionStorage.getItem("walletSession") === "connected"
+  );
+
+  // Save connection when wallet connects
+  useEffect(() => {
+    if (address) {
+      sessionStorage.setItem("walletSession", "connected");
+    }
+  }, [address]);
   const [darkMode, setDarkMode] = useState(() => {
     return localStorage.getItem("theme") === "dark";
   });
-
-  const handleSearch = () => {
-
-    if (!searchQuery.trim()) return;
-
-    navigate(`/search/${searchQuery.trim()}`);
-  };
 
   useEffect(() => {
     if (darkMode) {
@@ -71,6 +75,7 @@ const Navbar = () => {
         ) : (
           <ConnectButton
             client={client}
+            autoConnect={shouldAutoConnect}
             theme={darkMode ? "dark" : "light"}
             connectButton={{
               style: {
@@ -80,7 +85,7 @@ const Navbar = () => {
                 height: "52px",
                 padding: "0 16px",
                 fontWeight: "600",
-              }
+              },
             }}
           />
         )}
@@ -144,7 +149,7 @@ const Navbar = () => {
                 handleClick={() => navigate('create-campaign')}
               />
             ) : (
-              <ConnectButton client={client} />
+              <ConnectButton client={client} autoConnect={shouldAutoConnect} />
             )}
           </div>
         </div>

@@ -9,7 +9,7 @@ export const getEffectiveCampaignStatus = (campaign) => {
   const deadline = Number(campaign.deadline || 0);
   const now = Math.floor(Date.now() / 1000);
 
-  // Respect explicitly stored contract statuses
+  //  stored contract statuses
   if (contractStatus === 1) return 1; // Successful
   if (contractStatus === 2) return 2; // Closed
   if (contractStatus === 3) return 3; // Ended
