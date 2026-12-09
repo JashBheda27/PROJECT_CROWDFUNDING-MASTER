@@ -36,7 +36,9 @@ const ProtectedRoute = ({ children }) => {
 };
 
 const App = () => {
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(
+  () => localStorage.getItem("theme") === "dark"
+);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme");

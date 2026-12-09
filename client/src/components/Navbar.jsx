@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom';
-import { useActiveAccount, ConnectButton } from "thirdweb/react";
+import { useActiveAccount, useActiveWallet, ConnectButton, useDisconnect } from "thirdweb/react";
 import { client } from "../client";
 import { CustomButton } from './';
 import { logo, menu, search, thirdweb } from '../assets';
@@ -8,13 +8,15 @@ import { navlinks } from '../constants';
 import WalletDropdown from "../components/WalletDropdown";
 import { toast } from "react-toastify";
 
-const Navbar = () => {
+const Navbar = ({ darkMode, setDarkMode }) => {
   const navigate = useNavigate();
   const [isActive, setIsActive] = useState('dashboard');
   const [searchQuery, setSearchQuery] = useState("");
   const [toggleDrawer, setToggleDrawer] = useState(false);
   const account = useActiveAccount();
   const address = account?.address;
+  const wallet = useActiveWallet();
+  const { disconnect } = useDisconnect();
   // Remember wallet connection only for the current browser tab session
   const [shouldAutoConnect] = useState(
     () => sessionStorage.getItem("walletSession") === "connected"
@@ -26,19 +28,30 @@ const Navbar = () => {
       sessionStorage.setItem("walletSession", "connected");
     }
   }, [address]);
-  const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem("theme") === "dark";
-  });
 
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
+  const handleLogout = () => {
+    try {
+      // Disconnect connected wallet
+      if (wallet) {
+        disconnect(wallet);
+      }
+
+      // Clear wallet session
+      sessionStorage.removeItem("walletSession");
+
+      // Close mobile navigation
+      setToggleDrawer(false);
+
+      // Redirect to homepage
+      navigate("/", { replace: true });
+
+      toast.success("Logged out successfully!");
+    } catch (error) {
+      console.error("Logout failed:", error);
+      toast.error("Unable to logout. Please try again.");
     }
-  }, [darkMode]);
+  };
+
 
   return (
     <div className="flex md:flex-row flex-col-reverse justify-between mb-[35px] gap-6 transition-colors duration-300">
@@ -94,9 +107,19 @@ const Navbar = () => {
 
       {/* Small screen navigation */}
       <div className="sm:hidden flex justify-between items-center relative">
-        <div className="w-[40px] h-[40px] rounded-[10px] bg-gray-200 dark:bg-[#2c2f32] flex justify-center items-center cursor-pointer transition-colors duration-300">
-          <img src={logo} alt="user" className="w-[60%] h-[60%] object-contain" />
-        </div>
+        <Link to="/" className="flex items-center gap-3">
+          <div className="w-[40px] h-[40px] rounded-[10px] bg-gray-200 dark:bg-[#2c2f32] flex justify-center items-center cursor-pointer transition-colors duration-300">
+            <img
+              src={logo}
+              alt="FundChain"
+              className="w-[60%] h-[60%] object-contain"
+            />
+          </div>
+
+          <h1 className="bg-gradient-to-r from-[#4acd8d] to-[#2ebac6] bg-clip-text text-transparent text-[20px] font-extrabold tracking-wide">
+            FundChain
+          </h1>
+        </Link>
 
         <img
           src={menu}
@@ -106,6 +129,26 @@ const Navbar = () => {
         />
 
         <div className={`fixed inset-x-0 top-[80px] bottom-0 z-[9999] overflow-y-auto bg-white dark:bg-[#1c1c24] shadow-xl py-4 ${!toggleDrawer ? "-translate-x-full" : "translate-x-0"} transition-transform duration-300 ease-in-out`}>
+          {/* Mobile Theme Toggle */}
+          <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-[#2c2f32]">
+
+            <span className="font-epilogue font-semibold text-[14px] text-gray-700 dark:text-white">
+              Appearance
+            </span>
+
+            <button
+              onClick={() => setDarkMode((prev) => !prev)}
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-gray-200 dark:bg-[#2c2f32] text-gray-800 dark:text-white transition-colors duration-300"
+              aria-label="Toggle light and dark mode"
+            >
+              <span>{darkMode ? "☀️" : "🌙"}</span>
+
+              <span className="text-sm font-semibold">
+                {darkMode ? "Light Mode" : "Dark Mode"}
+              </span>
+            </button>
+
+          </div>
           <ul className="mb-4">
             {navlinks.map((link) => (
               <li
@@ -116,7 +159,7 @@ const Navbar = () => {
                   setToggleDrawer(false);
 
                   if (link.name.toLowerCase() === "logout") {
-                    navigate("/");
+                    handleLogout();
                     return;
                   }
 
@@ -149,7 +192,7 @@ const Navbar = () => {
                 handleClick={() => navigate('create-campaign')}
               />
             ) : (
-              <ConnectButton client={client} autoConnect={shouldAutoConnect} />
+              <ConnectButton client={client} autoConnect={shouldAutoConnect} theme={darkMode ? "dark" : "light"} />
             )}
           </div>
         </div>
